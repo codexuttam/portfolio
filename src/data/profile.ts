@@ -100,9 +100,9 @@ export const profileData: ProfileData = {
     {
       role: "AI Developer Intern",
       organization: "Bitlance Tech Hub",
-      period: "June 2026 – Ongoing",
+      period: "June 2026 – Nov. 2026",
       link: "https://www.bitlancetechhub.com/",
-      isCurrent: true,
+      isCurrent: false,
       highlights: [
         "Engineered autonomous AI agents and end-to-end AI pipelines to automate business workflows and improve operational efficiency.",
         "Built multimodal AI agents for graphic design, social media automation, and voice-based customer interactions.",

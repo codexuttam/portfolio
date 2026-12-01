@@ -82,8 +82,8 @@ export function Hero() {
                 className="text-[#20221F] underline decoration-[#778A43]/50 hover:text-[#778A43] hover:decoration-[#778A43] transition-colors"
               >
                 Upchaar 360
-              </a>{" "}
-              and building autonomous AI systems at{" "}
+              </a>
+              , with past experience building autonomous AI systems at{" "}
               <a
                 href="https://www.bitlancetechhub.com/"
                 target="_blank"
@@ -92,7 +92,8 @@ export function Hero() {
                 className="text-[#20221F] underline decoration-[#778A43]/50 hover:text-[#778A43] hover:decoration-[#778A43] transition-colors"
               >
                 Bitlance Tech Hub
-              </a>, with a focus on scalable platforms, intelligent automation, and end-to-end product engineering.
+              </a>
+              , focused on scalable platforms, intelligent automation, and end-to-end product engineering.
             </p>
 
             {/* CTAs */}
