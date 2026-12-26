@@ -252,7 +252,7 @@ export default function PortalPage() {
                     Inbox Vault
                   </h1>
                   <p className="text-xs font-mono text-[#73756E] pt-0.5">
-                    {messages.length} {messages.length === 1 ? "message" : "messages"} logged in data/messages.csv
+                    {messages.length} {messages.length === 1 ? "message" : "messages"} stored in vault
                   </p>
                 </div>
 
