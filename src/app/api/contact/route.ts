@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import fs from "fs/promises";
 import path from "path";
+import { notifyTelegram } from "@/lib/notify";
 
 function escapeCsv(value: string): string {
   // Wrap in quotes and escape internal quotes by doubling them
@@ -35,34 +36,53 @@ export async function POST(req: Request) {
       );
     }
 
+    const timestamp = new Date().toISOString();
+    const cleanName = name.trim();
+    const cleanEmail = email.trim();
+    const cleanMessage = message.trim();
+
+    // Send the Telegram push in parallel with the CSV write
+    const notification = notifyTelegram({
+      name: cleanName,
+      email: cleanEmail,
+      message: cleanMessage,
+      timestamp,
+    });
+
     // CSV file location: data/messages.csv in project root
     const dataDir = path.join(process.cwd(), "data");
     const csvPath = path.join(dataDir, "messages.csv");
 
-    // Ensure data directory exists
-    await fs.mkdir(dataDir, { recursive: true });
+    const row = `${escapeCsv(timestamp)},${escapeCsv(cleanName)},${escapeCsv(
+      cleanEmail
+    )},${escapeCsv(cleanMessage)}\n`;
 
-    // Check if CSV exists, if not initialize header
-    let fileExists = false;
+    let savedToCsv = false;
     try {
-      await fs.access(csvPath);
-      fileExists = true;
-    } catch {
-      fileExists = false;
+      await fs.mkdir(dataDir, { recursive: true });
+
+      // Initialize header if the CSV does not exist yet
+      try {
+        await fs.access(csvPath);
+      } catch {
+        await fs.writeFile(csvPath, "Timestamp,Name,Email,Message\n", "utf-8");
+      }
+
+      await fs.appendFile(csvPath, row, "utf-8");
+      savedToCsv = true;
+    } catch (csvError) {
+      // Read-only filesystems (e.g. serverless hosts) should not block the notification
+      console.error("CSV write failed:", csvError);
     }
 
-    if (!fileExists) {
-      const header = "Timestamp,Name,Email,Message\n";
-      await fs.writeFile(csvPath, header, "utf-8");
+    const notified = await notification;
+
+    if (!savedToCsv && !notified) {
+      return NextResponse.json(
+        { success: false, error: "Could not deliver your message. Please email me directly." },
+        { status: 500 }
+      );
     }
-
-    // Append message record
-    const timestamp = new Date().toISOString();
-    const row = `${escapeCsv(timestamp)},${escapeCsv(name.trim())},${escapeCsv(
-      email.trim()
-    )},${escapeCsv(message.trim())}\n`;
-
-    await fs.appendFile(csvPath, row, "utf-8");
 
     return NextResponse.json({
       success: true,
