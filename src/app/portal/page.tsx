@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { soundManager } from "@/utils/audio";
 import {
@@ -34,16 +34,7 @@ export default function PortalPage() {
   const [messages, setMessages] = useState<MessageItem[]>([]);
   const [copiedEmail, setCopiedEmail] = useState<string | null>(null);
 
-  // Check sessionStorage on mount
-  useEffect(() => {
-    const saved = sessionStorage.getItem("vault_auth_token");
-    if (saved === "Uttam@7781") {
-      setPassword("Uttam@7781");
-      fetchMessages("Uttam@7781");
-    }
-  }, []);
-
-  const fetchMessages = async (pwd: string) => {
+  const fetchMessages = useCallback(async (pwd: string) => {
     setIsLoading(true);
     setAuthError("");
 
@@ -57,11 +48,14 @@ export default function PortalPage() {
       const data = await res.json();
 
       if (res.ok && data.success) {
+        setPassword(pwd);
         setIsAuthenticated(true);
         setMessages(data.messages || []);
         sessionStorage.setItem("vault_auth_token", pwd);
         soundManager.playTick();
       } else {
+        sessionStorage.removeItem("vault_auth_token");
+        setIsAuthenticated(false);
         setAuthError(data.error || "Incorrect password.");
         soundManager.playClick();
       }
@@ -70,7 +64,38 @@ export default function PortalPage() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []);
+
+  // Check sessionStorage on mount and verify token with the server
+  useEffect(() => {
+    const saved = sessionStorage.getItem("vault_auth_token");
+    if (!saved) return;
+
+    let cancelled = false;
+    fetch("/api/portal", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password: saved }),
+    })
+      .then(async (res) => ({ ok: res.ok, data: await res.json() }))
+      .then(({ ok, data }) => {
+        if (cancelled) return;
+        if (ok && data.success) {
+          setPassword(saved);
+          setIsAuthenticated(true);
+          setMessages(data.messages || []);
+        } else {
+          sessionStorage.removeItem("vault_auth_token");
+        }
+      })
+      .catch(() => {
+        // Leave login screen visible if initial auto-unlock fails
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -88,6 +113,28 @@ export default function PortalPage() {
     setIsAuthenticated(false);
     setPassword("");
     setMessages([]);
+  };
+
+  const handleDownloadCsv = async () => {
+    soundManager.playClick();
+    try {
+      const res = await fetch("/api/portal", {
+        method: "GET",
+        headers: { "x-admin-password": password },
+      });
+      if (!res.ok) return;
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "messages.csv";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch {
+      // Ignore transient download failure
+    }
   };
 
   const handleCopyEmail = (email: string) => {
@@ -224,16 +271,15 @@ export default function PortalPage() {
                     <span className="hidden sm:inline">Refresh</span>
                   </button>
 
-                  <a
-                    href={`/api/portal?password=${encodeURIComponent(password)}`}
-                    download="messages.csv"
-                    onClick={() => soundManager.playClick()}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#20221F]/5 hover:bg-[#20221F]/10 text-[#20221F] text-xs font-mono border border-[#20221F]/10 transition-colors"
+                  <button
+                    type="button"
+                    onClick={handleDownloadCsv}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#20221F]/5 hover:bg-[#20221F]/10 text-[#20221F] text-xs font-mono border border-[#20221F]/10 transition-colors cursor-pointer"
                     title="Download raw CSV"
                   >
                     <Download className="w-3 h-3" />
                     <span>CSV</span>
-                  </a>
+                  </button>
 
                   <button
                     type="button"

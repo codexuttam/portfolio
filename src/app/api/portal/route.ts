@@ -1,8 +1,28 @@
 import { NextResponse } from "next/server";
+import crypto from "crypto";
 import fs from "fs/promises";
 import path from "path";
 
-const ADMIN_PASSWORD = "Uttam@7781";
+function verifyAdminPassword(candidate: unknown): {
+  configured: boolean;
+  valid: boolean;
+} {
+  const expected = process.env.ADMIN_PASSWORD;
+  if (!expected) {
+    return { configured: false, valid: false };
+  }
+  if (typeof candidate !== "string" || !candidate) {
+    return { configured: true, valid: false };
+  }
+
+  // Hash both sides to fixed 32-byte buffers so timingSafeEqual never leaks length
+  const candidateHash = crypto.createHash("sha256").update(candidate).digest();
+  const expectedHash = crypto.createHash("sha256").update(expected).digest();
+  return {
+    configured: true,
+    valid: crypto.timingSafeEqual(candidateHash, expectedHash),
+  };
+}
 
 function parseCsv(text: string): string[][] {
   const lines: string[][] = [];
@@ -50,7 +70,14 @@ export async function POST(req: Request) {
     const body = await req.json();
     const { password } = body;
 
-    if (password !== ADMIN_PASSWORD) {
+    const auth = verifyAdminPassword(password);
+    if (!auth.configured) {
+      return NextResponse.json(
+        { success: false, error: "Admin portal is not configured on the server." },
+        { status: 503 }
+      );
+    }
+    if (!auth.valid) {
       return NextResponse.json(
         { success: false, error: "Invalid admin password." },
         { status: 401 }
@@ -106,12 +133,15 @@ export async function POST(req: Request) {
   }
 }
 
-// Download raw CSV route
+// Download raw CSV route (authenticated via x-admin-password header)
 export async function GET(req: Request) {
-  const { searchParams } = new URL(req.url);
-  const password = searchParams.get("password");
+  const password = req.headers.get("x-admin-password");
+  const auth = verifyAdminPassword(password);
 
-  if (password !== ADMIN_PASSWORD) {
+  if (!auth.configured) {
+    return new NextResponse("Service Unavailable", { status: 503 });
+  }
+  if (!auth.valid) {
     return new NextResponse("Unauthorized", { status: 401 });
   }
 
