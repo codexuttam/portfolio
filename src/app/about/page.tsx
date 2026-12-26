@@ -94,7 +94,7 @@ export default function AboutPage() {
                 </p>
 
                 <p>
-                  Currently working as a <ScrambleCursor text="Founding Engineer" /> at{" "}
+                  Previously worked as a <ScrambleCursor text="Founding Engineer" /> at{" "}
                   <a
                     href="https://www.upchar360.com/"
                     target="_blank"

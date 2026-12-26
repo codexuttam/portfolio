@@ -73,7 +73,7 @@ export function Hero() {
 
             {/* Introduction Copy */}
             <p className="text-lg sm:text-xl text-[#73756E] leading-relaxed max-w-2xl font-light mb-10">
-              Hi, I&apos;m Uttamraj Singh, an AI &amp; Software Engineer, currently serving as Founding CTO at{" "}
+              Hi, I&apos;m Uttamraj Singh, an AI &amp; Software Engineer who previously served as Founding CTO at{" "}
               <a
                 href="https://www.upchar360.com/"
                 target="_blank"
@@ -83,7 +83,7 @@ export function Hero() {
               >
                 Upchaar 360
               </a>
-              , with past experience building autonomous AI systems at{" "}
+              {" "}and built autonomous AI systems at{" "}
               <a
                 href="https://www.bitlancetechhub.com/"
                 target="_blank"

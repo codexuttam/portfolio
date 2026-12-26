@@ -42,7 +42,7 @@ export const projectsData: ProjectItem[] = [
     title: "Upchaar 360",
     category: "HealthTech | AI | Full-Stack Engineering",
     shortDescription:
-      "Architecting an intelligent healthcare platform that simplifies patient journeys through AI-powered clinical navigation, verified specialist discovery, and seamless healthcare coordination.",
+      "Architected an intelligent healthcare platform that simplifies patient journeys through AI-powered clinical navigation, verified specialist discovery, and seamless healthcare coordination.",
     heroImage: "/images/projects/upchar360.jpg",
     imageAlt: "Upchaar 360 intelligent clinical triage and doctor discovery platform screenshot",
     accentColor: "#C2410C", // Terracotta amber
