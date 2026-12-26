@@ -54,7 +54,6 @@ export interface ProfileData {
     headlinePrefix: string;
     headlineEmphasis: string;
     copy: string;
-    phone: string;
     email: string;
     github: string;
     linkedin: string;
@@ -211,7 +210,6 @@ export const profileData: ProfileData = {
     headlinePrefix: "Have a good",
     headlineEmphasis: "one.",
     copy: "Whether you have an ambitious product idea, a challenging engineering problem in AI/ML systems, or an internship opportunity, my inbox is always open.",
-    phone: "+91 8318768905",
     email: "uttamrajsingh423@gmail.com",
     github: "https://github.com/codexuttam",
     linkedin: "https://www.linkedin.com/in/contactuttamraj/",

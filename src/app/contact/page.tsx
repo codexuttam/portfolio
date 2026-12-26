@@ -8,7 +8,6 @@ import { HeartHover } from "@/components/heart-hover";
 import { RopeUnderline } from "@/components/rope-underline";
 import {
   Mail,
-  Phone,
   Copy,
   Check,
   Send,
@@ -200,24 +199,26 @@ export default function ContactPage() {
                     </a>
                   </div>
 
-                  {/* Phone / WhatsApp Card */}
+                  {/* GitHub Card */}
                   <div className="group rounded-xl border border-[#20221F]/15 bg-[#20221F]/[0.025] hover:bg-[#20221F]/[0.04] p-3.5 transition-all duration-200 flex flex-col justify-between gap-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <span className="p-1.5 rounded-lg bg-[#20221F]/5 text-[#778A43]">
-                          <Phone className="w-3.5 h-3.5" />
+                          <GithubIcon className="w-3.5 h-3.5 fill-current" />
                         </span>
                         <span className="text-[11px] font-mono uppercase text-[#73756E]">
-                          Phone &bull; WhatsApp
+                          GitHub &bull; Code
                         </span>
                       </div>
                       <button
                         type="button"
-                        onClick={() => handleCopy("8318768905", "phone")}
-                        className="text-[11px] font-mono text-[#73756E] hover:text-[#20221F] flex items-center gap-1 transition-colors px-1.5 py-0.5 rounded hover:bg-[#20221F]/5"
-                        title="Copy phone number to clipboard"
+                        onClick={() =>
+                          handleCopy("https://github.com/codexuttam", "github")
+                        }
+                        className="text-[11px] font-mono text-[#73756E] hover:text-[#20221F] flex items-center gap-1 transition-colors px-1.5 py-0.5 rounded hover:bg-[#20221F]/5 cursor-pointer"
+                        title="Copy GitHub URL to clipboard"
                       >
-                        {copiedField === "phone" ? (
+                        {copiedField === "github" ? (
                           <>
                             <Check className="w-3 h-3 text-[#059669]" />
                             <span className="text-[#059669]">Copied</span>
@@ -231,25 +232,17 @@ export default function ContactPage() {
                       </button>
                     </div>
 
-                    <div className="flex items-center justify-between gap-2">
-                      <a
-                        href="tel:+918318768905"
-                        onClick={() => soundManager.playClick()}
-                        className="text-xs sm:text-sm font-mono text-[#20221F] hover:text-[#778A43] transition-colors"
-                      >
-                        +91 8318768905
-                      </a>
-                      <a
-                        href="https://wa.me/918318768905"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={() => soundManager.playClick()}
-                        className="text-[11px] font-mono text-[#059669] hover:underline flex items-center gap-0.5"
-                      >
-                        <span>WhatsApp</span>
-                        <ArrowUpRight className="w-3 h-3" />
-                      </a>
-                    </div>
+                    <a
+                      href="https://github.com/codexuttam"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => soundManager.playClick()}
+                      className="text-xs sm:text-sm font-mono text-[#20221F] hover:text-[#778A43] truncate transition-colors flex items-center gap-1"
+                      title="Visit GitHub profile"
+                    >
+                      <span>github.com/codexuttam</span>
+                      <ArrowUpRight className="w-3.5 h-3.5 opacity-60 group-hover:opacity-100 shrink-0" />
+                    </a>
                   </div>
                 </div>
 
@@ -279,19 +272,6 @@ export default function ContactPage() {
                   </div>
 
                   <div className="flex items-center gap-4 text-xs font-mono text-[#73756E]">
-                    <HeartHover>
-                      <a
-                        href="https://github.com/codexuttam"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={() => soundManager.playClick()}
-                        className="hover:text-[#20221F] transition-colors inline-flex items-center gap-1"
-                      >
-                        <GithubIcon className="w-3.5 h-3.5 fill-current" />
-                        <span>GitHub</span>
-                      </a>
-                    </HeartHover>
-                    <span>&bull;</span>
                     <HeartHover>
                       <a
                         href="https://x.com/codexuttam"
